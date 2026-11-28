@@ -1,10 +1,10 @@
 {
- "seed": 4103,
+ "seed": 4110,
  "lines": [
   {
    "text": "日本史の雑学！忍者は黒い服を着ていなかった、って知ってた？",
    "prompts": [
-    "a mysterious figure on the roof of an old Japanese castle at night, storybook style",
+    "an old Japanese castle on a hill under a bright full moon, storybook style",
     "an old Japanese village surrounded by misty mountains"
    ]
   },
@@ -44,7 +44,7 @@
   {
    "text": "チャンネル登録して、次の歴史雑学もチェックしてね！",
    "prompts": [
-    "a mysterious figure on the roof of an old Japanese castle at night, storybook style"
+    "an old Japanese castle on a hill under a bright full moon, storybook style"
    ]
   }
  ]
