@@ -1,0 +1,58 @@
+name: 歴史雑学シリーズ作成
+
+# このブランチ専用。rekishi/*.json を並行して動画にし、rekishi_videos/ に保存する。
+# main の jobs/ や videos/ には触れない（自動予約に拾われないように）。
+on:
+  push:
+    branches: [rekishi-series-20261129]
+    paths: ["rekishi/*.json", ".github/workflows/rekishi.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        name: [01_nihon_ieyasu-tempura, 02_sekai_napoleon-height, 03_chugoku_great-wall-space, 04_nihon_edo-sushi, 05_sekai_cleopatra-moon, 06_chugoku_mujun, 07_nihon_ninja-black, 08_sekai_oxford-aztec, 09_chugoku_jofuku]
+    steps:
+      - uses: actions/checkout@v4
+      - name: 道具を入れる
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-ipafont-gothic > /dev/null
+          pip install -q edge-tts
+      - name: 動画を作る
+        run: |
+          mkdir -p out
+          python rekishi/make_video_rekishi.py rekishi/${{ matrix.name }}.json out/${{ matrix.name }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: out/${{ matrix.name }}.mp4
+
+  save:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+      - name: 保存する
+        run: |
+          mkdir -p rekishi_videos
+          find dl -name '*.mp4' -exec cp {} rekishi_videos/ \;
+          ls -la rekishi_videos
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rekishi_videos
+          git commit -m "歴史雑学を保存" || exit 0
+          git pull --rebase -q origin rekishi-series-20261129
+          git push origin HEAD:rekishi-series-20261129
